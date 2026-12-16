@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>SpinDex — Offline-first DJ library manager</title>
-<meta name="description" content="SpinDex is an offline-first DJ library manager for Windows. Scan your collection, detect duplicates, analyze BPM and key, and manage crates — no cloud, no accounts." />
+<meta name="description" content="SpinDex is an offline-first DJ library manager for Windows. Analyze BPM and key, fix beat grids, sort crates harmonically, clean up duplicates and move crates between Serato and Rekordbox — no cloud, no accounts." />
 <link rel="icon" href="logo.png" />
 <link href="fonts/fonts.css" rel="stylesheet">
 <style>
@@ -100,7 +100,6 @@
   .btn-primary:hover{background:#4ee2cf}
   .btn:not(.btn-primary){color:var(--tx-1)}
   .btn:not(.btn-primary):hover{color:var(--tx-0);border-color:var(--tx-2)}
-  .dl-meta{font-family:var(--f-mono);font-size:.76rem;color:var(--tx-2);margin-top:16px}
 
   /* ---- track-list feature rows ---- */
   .rows{border-top:1px solid var(--line)}
@@ -179,6 +178,93 @@
     padding:2px 7px;border-radius:4px;border:1px solid var(--line);color:var(--tx-2);
   }
   .djsw-row .badge.rw{color:var(--accent);border-color:rgba(56,214,196,.4)}
+
+  /* -- fragment: beat grid (frequency-coloured bars, white bar lines, violet tempo marker) -- */
+  .frag-grid{position:relative;width:220px;height:62px;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .frag-grid .gbars{position:absolute;left:0;right:0;top:12px;bottom:6px;display:flex;align-items:center;gap:1px;padding:0 4px}
+  .frag-grid .gbars i{flex:1;border-radius:1px;display:block}
+  .frag-grid .gline{position:absolute;top:12px;bottom:0;width:1px;background:rgba(232,234,238,.32)}
+  .frag-grid .gline.bar{background:#e8eaee;width:1.5px}
+  .frag-grid .gnum{position:absolute;top:1px;font-family:var(--f-mono);font-size:.54rem;color:var(--tx-1);transform:translateX(-50%)}
+  .frag-grid .gmark{position:absolute;top:0;bottom:0;width:2px;background:#a07cf0}
+  .frag-grid .gmark span{position:absolute;bottom:3px;left:3px;font-family:var(--f-mono);font-size:.52rem;color:#0a0d10;background:#a07cf0;border-radius:3px;padding:0 3px;white-space:nowrap}
+
+  /* -- fragment: harmonic chain -- */
+  .frag-harm{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+  .frag-harm svg.wheel{width:74px;height:74px}
+  .harm-chain{display:flex;align-items:center;gap:4px;font-family:var(--f-mono);font-size:.66rem;color:var(--tx-2)}
+  .harm-chain span{font-weight:700;color:#0a0d10;padding:2px 6px;border-radius:4px}
+
+  /* -- fragment: split view -- */
+  .frag-split{display:flex;gap:6px;width:220px}
+  .split-pane{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:7px 8px;font-family:var(--f-mono);font-size:.62rem;color:var(--tx-1);min-width:0}
+  .split-pane .ph{font-size:.54rem;letter-spacing:.08em;text-transform:uppercase;color:var(--tx-2);margin-bottom:5px;white-space:nowrap}
+  .split-pane .ph b{color:var(--accent);font-weight:600}
+  .split-pane div.r{display:flex;gap:5px;padding:2px 0;white-space:nowrap;overflow:hidden}
+  .split-pane div.r.dim{color:var(--tx-2);opacity:.55}
+  .split-pane div.r.new{color:var(--accent)}
+  .split-pane div.r em{font-style:normal;color:var(--tx-2);width:1.4ch;text-align:right;flex-shrink:0}
+
+  /* -- fragment: enhance-all chain -- */
+  .frag-chain{display:flex;flex-direction:column;gap:5px;width:220px}
+  .chain-step{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:7px 10px;font-family:var(--f-mono);font-size:.7rem;color:var(--tx-1)}
+  .chain-step .n{width:16px;height:16px;border-radius:50%;background:rgba(56,214,196,.16);color:var(--accent);font-size:.58rem;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .chain-step .v{margin-left:auto;color:var(--tx-2);font-size:.62rem}
+
+  /* -- fragment: quality / spectrogram -- */
+  .frag-quality{width:220px;display:flex;flex-direction:column;gap:7px}
+  .spec{position:relative;height:50px;border-radius:7px;border:1px solid var(--line);overflow:hidden;
+    background:
+      linear-gradient(to top, rgba(13,15,18,0) 0%, rgba(13,15,18,0) 62%, rgba(13,15,18,.95) 64%),
+      linear-gradient(to top, #f0a63c 0%, #e05656 22%, #8a3fb0 45%, #2c2a6b 62%, #14171c 100%)}
+  .spec .cut{position:absolute;left:0;right:0;top:36%;border-top:1.5px dashed var(--red)}
+  .spec .cut span{position:absolute;right:5px;top:-15px;font-family:var(--f-mono);font-size:.56rem;color:var(--red)}
+  .q-line{display:flex;align-items:center;gap:8px;font-family:var(--f-mono);font-size:.66rem;color:var(--tx-2)}
+  .q-badge{font-weight:700;color:#0a0d10;background:var(--red);border-radius:4px;padding:1px 6px}
+
+  /* -- fragment: tags + rating + cover -- */
+  .frag-tags{display:flex;align-items:center;gap:12px;width:220px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px}
+  .tag-cover{width:42px;height:42px;border-radius:5px;flex-shrink:0;background:linear-gradient(135deg,#38d6c4,#5670d6 60%,#bb56d6)}
+  .tag-meta{min-width:0;font-family:var(--f-mono);font-size:.66rem;color:var(--tx-2);display:flex;flex-direction:column;gap:2px}
+  .tag-meta b{font-family:var(--f-body);font-size:.78rem;color:var(--tx-0);font-weight:600}
+  .tag-stars{color:var(--amber);letter-spacing:1px;font-size:.74rem}
+  .tag-stars i{font-style:normal;color:var(--tx-2)}
+
+  /* -- demo: beat-grid alignment -- */
+  .gd-view{position:relative;height:120px;background:var(--void);border:1px solid var(--line);border-radius:9px;overflow:hidden}
+  .gd-wave{position:absolute;inset:18px 0 8px 0}
+  .gd-wave i{position:absolute;bottom:50%;width:2px;border-radius:1px;transform:translateY(50%)}
+  .gd-lines{position:absolute;inset:0;transition:transform 1.3s cubic-bezier(.3,.7,.3,1)}
+  .gd-lines .gl{position:absolute;top:16px;bottom:0;width:1px;background:rgba(232,234,238,.3)}
+  .gd-lines .gl.bar{width:1.5px;background:#e8eaee}
+  .gd-lines .gn{position:absolute;top:2px;font-family:var(--f-mono);font-size:.58rem;color:var(--tx-1);transform:translateX(-50%)}
+  .gd-play{position:absolute;top:0;bottom:0;left:50%;width:2px;background:var(--amber)}
+  .gd-ctrls{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .gd-ctrls .pill{font-family:var(--f-mono);font-size:.64rem;padding:5px 9px;border-radius:6px;border:1px solid var(--line);background:var(--raised);color:var(--tx-1);transition:color .2s ease,border-color .2s ease}
+  .gd-ctrls .pill.on{color:var(--accent);border-color:rgba(56,214,196,.45)}
+  .gd-ctrls .gd-read{margin-left:auto;font-family:var(--f-mono);font-size:.7rem;color:var(--amber);transition:color .3s ease}
+  .gd-ctrls .gd-read.ok{color:var(--green)}
+
+  /* -- demo: harmonic sort (rows re-ordered with FLIP) -- */
+  .hs-list{position:relative;display:flex;flex-direction:column;gap:5px}
+  .hs-row{display:grid;grid-template-columns:18px 1fr 40px 36px;gap:8px;align-items:center;background:var(--raised);border:1px solid var(--line);border-radius:7px;padding:6px 10px;font-family:var(--f-mono);font-size:.7rem;color:var(--tx-1)}
+  .hs-row em{font-style:normal;color:var(--tx-2);font-size:.62rem}
+  .hs-row .k{font-weight:700;font-size:.62rem;color:#0a0d10;border-radius:4px;padding:2px 4px;text-align:center}
+  .hs-row .b{color:var(--tx-2);text-align:right}
+  .hs-row.clash{border-color:rgba(224,86,86,.55)}
+  .hs-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .hs-top .enh-btn{padding:6px 11px;font-size:.66rem}
+  .hs-note{font-family:var(--f-mono);font-size:.66rem;color:var(--red);transition:color .3s ease}
+  .hs-note.ok{color:var(--green)}
+
+  /* -- demo: Serato -> Rekordbox -- */
+  .rx-flow{display:flex;flex-direction:column;gap:8px}
+  .rx-step{display:flex;align-items:center;gap:10px;background:var(--raised);border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-family:var(--f-mono);font-size:.7rem;color:var(--tx-2);transition:color .3s ease,border-color .3s ease}
+  .rx-step svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8;flex-shrink:0}
+  .rx-step .s{margin-left:auto;font-size:.6rem}
+  .rx-step.done{color:var(--tx-0);border-color:rgba(56,214,196,.4)}
+  .rx-step.done .s{color:var(--green)}
+  .rx-meta{font-family:var(--f-mono);font-size:.64rem;color:var(--tx-2);margin-top:4px}
 
   /* ---- closer look / live demos ---- */
   .closer{padding:70px 0;border-top:1px solid var(--line)}
@@ -427,15 +513,10 @@
     </div>
     <div class="eyebrow" style="margin-bottom:14px">Offline-first · Windows · No account</div>
     <h1>Your music, sorted<span class="dot">.</span></h1>
-    <p class="tagline">SpinDex looks through all your music — on your computer or a USB stick — and helps you find any song in a second, spot the copies you don't need, and keep everything neatly sorted. It runs entirely on your own machine, not the internet.</p>
+    <p class="tagline">SpinDex looks through all your music — on your computer or a USB stick — and helps you find any song in a second, spot the copies you don't need, and keep everything neatly sorted. It fixes beat grids by ear, builds harmonic running orders, and moves your crates between Serato and Rekordbox. It runs entirely on your own machine, not the internet.</p>
     <div class="cta-row">
-      <a class="btn btn-primary" id="dl-win" href="#" rel="noopener">
-        <svg viewBox="0 0 24 24"><path d="M12 3v10m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
-        <span id="dl-win-label">Download for Windows</span>
-      </a>
-      <a class="btn" href="https://github.com/cn3ko/spindex-pub" rel="noopener">Source on GitHub</a>
+      <a class="btn btn-primary" href="https://github.com/cn3ko/spindex-pub" rel="noopener">Source on GitHub</a>
     </div>
-    <div class="dl-meta">Windows 10/11 · 64-bit · ~110&nbsp;MB · <span id="dl-file">SpinDex setup .exe</span> · <a href="https://github.com/cn3ko/spindex-pub/releases" rel="noopener" style="text-decoration:underline">all releases</a></div>
   </div>
 </header>
 
@@ -496,7 +577,7 @@
       <div class="row-num">04</div>
       <div class="row-text">
         <h3>Crates</h3>
-        <p>Sort tracks into folders called crates, and copy a whole crate to a USB stick in one click.</p>
+        <p>Sort tracks into folders called crates, put them in your own running order by drag and drop, and copy a whole crate — order included — to a USB stick in one click.</p>
       </div>
       <div class="row-art">
         <div class="frag-crate">
@@ -524,7 +605,7 @@
       <div class="row-num">06</div>
       <div class="row-text">
         <h3>Serato &amp; Rekordbox</h3>
-        <p>Edit your Serato crates directly with automatic backups, or browse your Rekordbox playlists.</p>
+        <p>Edit your Serato crates directly with automatic backups. Send any crate to Rekordbox with its grid, cues and loops, or bring Rekordbox grids and cues over to Serato — it only fills gaps, never overwrites.</p>
       </div>
       <div class="row-art">
         <div class="frag-djsw">
@@ -535,11 +616,112 @@
           </div>
           <div class="djsw-group">
             <div class="djsw-label">Rekordbox crates</div>
-            <div class="djsw-row"><svg viewBox="0 0 24 24"><path d="M4 6h10M4 12h10M4 18h6"/><circle cx="18" cy="17" r="3"/><path d="M21 17V6l-3 1"/></svg>Peak Time<span class="badge">view</span></div>
+            <div class="djsw-row"><svg viewBox="0 0 24 24"><path d="M4 6h10M4 12h10M4 18h6"/><circle cx="18" cy="17" r="3"/><path d="M21 17V6l-3 1"/></svg>Peak Time<span class="badge rw">sync</span></div>
           </div>
         </div>
       </div>
     </div>
+
+    <div class="row" data-reveal>
+      <div class="row-num">07</div>
+      <div class="row-text">
+        <h3>Beat-grid editor</h3>
+        <p>Line the grid up on the kick by ear: drag it, stretch it, tap the tempo, loop a few bars with a click track, and add tempo markers where a song speeds up. Saved straight into the file, where Serato reads it.</p>
+      </div>
+      <div class="row-art">
+        <div class="frag-grid" id="frag-grid" aria-hidden="true">
+          <div class="gbars" id="frag-gbars"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row" data-reveal>
+      <div class="row-num">08</div>
+      <div class="row-text">
+        <h3>Harmonic mixing</h3>
+        <p>Filter the table by key on a Camelot wheel, then sort a crate into a running order where every next track mixes. Where nothing fits, SpinDex suggests tracks from your library that bridge the gap.</p>
+      </div>
+      <div class="row-art">
+        <div class="frag-harm">
+          <svg class="wheel" viewBox="0 0 74 74" aria-hidden="true"><path d="M46.3 2.2A36 36 0 0 1 62.5 11.5L53.3 20.7A23 23 0 0 0 43.0 14.8Z" fill="#56d6a8" opacity=".32" stroke="#0d0f12" stroke-width="1"/><path d="M43.0 14.8A23 23 0 0 1 53.3 20.7L44.8 29.2A11 11 0 0 0 39.8 26.4Z" fill="#7ee8c9" opacity=".32" stroke="#0d0f12" stroke-width="1"/><path d="M62.5 11.5A36 36 0 0 1 71.8 27.7L59.2 31.0A23 23 0 0 0 53.3 20.7Z" fill="#84d656" opacity=".32" stroke="#0d0f12" stroke-width="1"/><path d="M53.3 20.7A23 23 0 0 1 59.2 31.0L47.6 34.2A11 11 0 0 0 44.8 29.2Z" fill="#a7e87e" opacity=".32" stroke="#0d0f12" stroke-width="1"/><path d="M71.8 27.7A36 36 0 0 1 71.8 46.3L59.2 43.0A23 23 0 0 0 59.2 31.0Z" fill="#c9d656" opacity=".32" stroke="#0d0f12" stroke-width="1"/><path d="M59.2 31.0A23 23 0 0 1 59.2 43.0L47.6 39.8A11 11 0 0 0 47.6 34.2Z" fill="#d6e87e" opacity=".32" stroke="#0d0f12" stroke-width="1"/><path d="M71.8 46.3A36 36 0 0 1 62.5 62.5L53.3 53.3A23 23 0 0 0 59.2 43.0Z" fill="#d6b356" opacity=".32" stroke="#0d0f12" stroke-width="1"/><path d="M59.2 43.0A23 23 0 0 1 53.3 53.3L44.8 44.8A11 11 0 0 0 47.6 39.8Z" fill="#e8d07e" opacity=".32" stroke="#0d0f12" stroke-width="1"/><path d="M62.5 62.5A36 36 0 0 1 46.3 71.8L43.0 59.2A23 23 0 0 0 53.3 53.3Z" fill="#d68a56" opacity=".32" stroke="#0d0f12" stroke-width="1"/><path d="M53.3 53.3A23 23 0 0 1 43.0 59.2L39.8 47.6A11 11 0 0 0 44.8 44.8Z" fill="#e8a97e" opacity=".32" stroke="#0d0f12" stroke-width="1"/><path d="M46.3 71.8A36 36 0 0 1 27.7 71.8L31.0 59.2A23 23 0 0 0 43.0 59.2Z" fill="#d65f56" opacity=".32" stroke="#0d0f12" stroke-width="1"/><path d="M43.0 59.2A23 23 0 0 1 31.0 59.2L34.2 47.6A11 11 0 0 0 39.8 47.6Z" fill="#e8877e" opacity=".32" stroke="#0d0f12" stroke-width="1"/><path d="M27.7 71.8A36 36 0 0 1 11.5 62.5L20.7 53.3A23 23 0 0 0 31.0 59.2Z" fill="#d65685" opacity=".32" stroke="#0d0f12" stroke-width="1"/><path d="M31.0 59.2A23 23 0 0 1 20.7 53.3L29.2 44.8A11 11 0 0 0 34.2 47.6Z" fill="#e87ea3" opacity="1" stroke="#0d0f12" stroke-width="1"/><path d="M11.5 62.5A36 36 0 0 1 2.2 46.3L14.8 43.0A23 23 0 0 0 20.7 53.3Z" fill="#bb56d6" opacity="1" stroke="#0d0f12" stroke-width="1"/><path d="M20.7 53.3A23 23 0 0 1 14.8 43.0L26.4 39.8A11 11 0 0 0 29.2 44.8Z" fill="#d67ee8" opacity="1" stroke="#0d0f12" stroke-width="1"/><path d="M2.2 46.3A36 36 0 0 1 2.2 27.7L14.8 31.0A23 23 0 0 0 14.8 43.0Z" fill="#8a56d6" opacity=".32" stroke="#0d0f12" stroke-width="1"/><path d="M14.8 43.0A23 23 0 0 1 14.8 31.0L26.4 34.2A11 11 0 0 0 26.4 39.8Z" fill="#a97ee8" opacity="1" stroke="#0d0f12" stroke-width="1"/><path d="M2.2 27.7A36 36 0 0 1 11.5 11.5L20.7 20.7A23 23 0 0 0 14.8 31.0Z" fill="#5670d6" opacity=".32" stroke="#0d0f12" stroke-width="1"/><path d="M14.8 31.0A23 23 0 0 1 20.7 20.7L29.2 29.2A11 11 0 0 0 26.4 34.2Z" fill="#7e8fe8" opacity=".32" stroke="#0d0f12" stroke-width="1"/><path d="M11.5 11.5A36 36 0 0 1 27.7 2.2L31.0 14.8A23 23 0 0 0 20.7 20.7Z" fill="#56aad6" opacity=".32" stroke="#0d0f12" stroke-width="1"/><path d="M20.7 20.7A23 23 0 0 1 31.0 14.8L34.2 26.4A11 11 0 0 0 29.2 29.2Z" fill="#7ec2e8" opacity=".32" stroke="#0d0f12" stroke-width="1"/><path d="M27.7 2.2A36 36 0 0 1 46.3 2.2L43.0 14.8A23 23 0 0 0 31.0 14.8Z" fill="#56d6cf" opacity=".32" stroke="#0d0f12" stroke-width="1"/><path d="M31.0 14.8A23 23 0 0 1 43.0 14.8L39.8 26.4A11 11 0 0 0 34.2 26.4Z" fill="#7ee8e4" opacity=".32" stroke="#0d0f12" stroke-width="1"/><circle cx="37" cy="37" r="10" fill="#14171c"/><text x="37" y="40" text-anchor="middle" font-family="JetBrains Mono,Consolas,monospace" font-size="8" font-weight="700" fill="#e8eaee">8A</text></svg>
+          <div class="harm-chain"><span style="background:#e87ea3">7A</span>→<span style="background:#d67ee8">8A</span>→<span style="background:#bb56d6">8B</span>→<span style="background:#8a56d6">9B</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row" data-reveal>
+      <div class="row-num">09</div>
+      <div class="row-text">
+        <h3>Split view</h3>
+        <p>Build a set the way you think: your library on the left, the crate's running order on the right — even a third crate in between. Drag tracks across and drop them exactly where they belong.</p>
+      </div>
+      <div class="row-art">
+        <div class="frag-split" aria-hidden="true">
+          <div class="split-pane">
+            <div class="ph">Library</div>
+            <div class="r dim">Strobe</div>
+            <div class="r new">Levels</div>
+            <div class="r">Cola</div>
+            <div class="r">Too Sweet</div>
+          </div>
+          <div class="split-pane">
+            <div class="ph"><b>Peak Time</b></div>
+            <div class="r"><em>1</em>Strobe</div>
+            <div class="r new"><em>2</em>Levels</div>
+            <div class="r"><em>3</em>Circles</div>
+            <div class="r"><em>4</em>Midnight City</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row" data-reveal>
+      <div class="row-num">10</div>
+      <div class="row-text">
+        <h3>Enhance all</h3>
+        <p>One run, step by step: an optional machine-learning restore for compression damage, a steady tempo for drifting rips, then loudness brought to a level you choose. Your original is never touched.</p>
+      </div>
+      <div class="row-art">
+        <div class="frag-chain">
+          <div class="chain-step"><span class="n">1</span>ML restore<span class="v">artifacts</span></div>
+          <div class="chain-step"><span class="n">2</span>Steady tempo<span class="v">4.3% → 0.5%</span></div>
+          <div class="chain-step"><span class="n">3</span>Loudness<span class="v">−22 → −9 LUFS</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row" data-reveal>
+      <div class="row-num">11</div>
+      <div class="row-text">
+        <h3>Quality check</h3>
+        <p>Every analysis also looks at the sound itself: loudness, clipping and where the high frequencies stop. A "320k" file that was really a 128k rip shows up red, with the spectrogram to prove it.</p>
+      </div>
+      <div class="row-art">
+        <div class="frag-quality">
+          <div class="spec"><div class="cut"><span>16.1 kHz</span></div></div>
+          <div class="q-line"><span class="q-badge">30</span>MP3 · 320k label, 128k sound</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row" data-reveal>
+      <div class="row-num">12</div>
+      <div class="row-text">
+        <h3>Tags that reach your DJ software</h3>
+        <p>Edit one track or a hundred at once, rate them with stars, find a missing cover in your browser and paste it in. "Update tags from SpinDex" writes BPM and key into a whole crate's files in a form Serato actually reads.</p>
+      </div>
+      <div class="row-art">
+        <div class="frag-tags">
+          <div class="tag-cover"></div>
+          <div class="tag-meta">
+            <b>Midnight City</b>
+            <span>M83 · 8A · 105.0</span>
+            <span class="tag-stars">★★★★<i>★</i></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
 
   </div>
 </section>
@@ -785,6 +967,45 @@
         </div>
       </div>
 
+      <div class="demo-card wide">
+        <h4>Line a beat grid up on the kick</h4>
+        <div class="desc">Grid mode in the deck: loop a few bars, turn on the click, and pull the grid until the white bar lines sit on the kicks. Save writes it into the file.</div>
+        <div class="gd-view" id="gd-container" aria-hidden="true">
+          <div class="gd-wave" id="gd-wave"></div>
+          <div class="gd-lines" id="gd-lines"></div>
+          <div class="gd-play"></div>
+        </div>
+        <div class="gd-ctrls" aria-hidden="true">
+          <span class="pill on">Loop 4 bars</span>
+          <span class="pill on">Click</span>
+          <span class="pill" id="gd-move">Move grid</span>
+          <span class="pill">124.00 BPM</span>
+          <span class="gd-read" id="gd-read">grid 22 ms late</span>
+        </div>
+      </div>
+
+      <div class="demo-card">
+        <h4>Sort a crate harmonically</h4>
+        <div class="desc">One click re-numbers the crate so each track mixes into the next — same key, its relative, or a step around the wheel.</div>
+        <div class="hs-top" aria-hidden="true">
+          <button class="enh-btn" id="hs-btn" type="button" tabindex="-1">Sort ▾ Harmonic mix</button>
+          <span class="hs-note" id="hs-note">3 clashes</span>
+        </div>
+        <div class="hs-list" id="hs-list" aria-hidden="true"></div>
+      </div>
+
+      <div class="demo-card">
+        <h4>Send a Serato crate to Rekordbox</h4>
+        <div class="desc">Grids, hot cues, loops and key travel along. SpinDex can even point Rekordbox at the file for you.</div>
+        <div class="rx-flow" id="rx-container" aria-hidden="true">
+          <div class="rx-step" data-step><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/></svg>Serato crate "Deep House"<span class="s">38 tracks</span></div>
+          <div class="rx-step" data-step><svg viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg>Export to Rekordbox<span class="s">done</span></div>
+          <div class="rx-step" data-step><svg viewBox="0 0 24 24"><path d="M4 6h10M4 12h10M4 18h6"/><circle cx="18" cy="17" r="3"/><path d="M21 17V6l-3 1"/></svg>Rekordbox playlist "Deep House"<span class="s">ready</span></div>
+          <div class="rx-meta">36 grids · 112 hot cues · 9 loops carried over</div>
+        </div>
+      </div>
+
+
     </div>
   </div>
 </section>
@@ -813,11 +1034,15 @@
     </details>
     <details class="qa">
       <summary>Will SpinDex change or delete my music files?</summary>
-      <p>Never without you asking. Tag edits only happen when you hit Save. Deleting a track sends it to the Recycle Bin (or its USB equivalent), never a permanent delete. Your files stay the source of truth — the app's own database can be deleted and rebuilt any time with zero data loss.</p>
+      <p>Never without you asking. Tag edits only happen when you hit Save. Deleting a track always asks first and sends it to the Recycle Bin where the drive has one — USB sticks don't, and the dialog says so plainly. Anything that rewrites audio (Enhance, Steady tempo, grid writes) keeps a backup of the original first, and crate edits can be undone straight from the notification. Your files stay the source of truth — the app's own database can be deleted and rebuilt any time with zero data loss.</p>
     </details>
     <details class="qa">
       <summary>Does it work with Serato or Rekordbox?</summary>
-      <p>Yes for Serato — SpinDex can read and edit your Serato crates directly, with automatic backups before every change. Rekordbox support is read-only for now: SpinDex shows your Rekordbox playlists in the sidebar but doesn't edit them.</p>
+      <p>Yes. SpinDex edits your Serato crates directly — create, rename, reorder, add and remove — with automatic backups before every change (close Serato first, since it rewrites its crates on exit). For Rekordbox, SpinDex shows the playlists on your stick, exports any Serato crate as a Rekordbox XML with grids, cues and loops, and imports Rekordbox grids and cues into Serato wherever a track has none yet.</p>
+    </details>
+    <details class="qa">
+      <summary>Can it fix beat grids?</summary>
+      <p>Yes. Analysis finds the beats and downbeats and can write a Serato grid for a whole crate at once. For the tracks it gets wrong, grid mode in the deck lets you move, stretch and re-tempo the grid by ear — with a loop, a click track, tap tempo and tempo markers for songs that change speed. Grids you set by hand are never overwritten by a later regenerate.</p>
     </details>
     <details class="qa">
       <summary>Is there a Mac or Linux version?</summary>
@@ -846,15 +1071,6 @@
 </footer>
 
 <script>
-  // ---- download link: stable filename, never needs editing per release ----
-  // Points at the newest GitHub release of the public repo; the stable file
-  // name means this never changes per release.
-  var REPO = "https://github.com/cn3ko/spindex-pub";
-  var WIN_FILE = "SpinDex-Setup-x64.exe";
-  var WIN_URL = REPO + "/releases/latest/download/" + WIN_FILE;
-  document.getElementById("dl-win").href = WIN_URL;
-  document.getElementById("dl-file").textContent = WIN_FILE;
-
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // ---- signature: the BPM/key readout locking on, like the real analyzer ----
@@ -1253,6 +1469,184 @@
       });
     }, { threshold: 0.4 });
     obs.observe(container);
+  })();
+
+  // ---- fragment: beat grid with a tempo marker ----
+  (function () {
+    var box = document.getElementById("frag-grid");
+    var bars = document.getElementById("frag-gbars");
+    if (!box) return;
+    for (var i = 0; i < 44; i++) {
+      var b = document.createElement("i");
+      var kick = i % 5 === 0;
+      var h = kick ? 36 : 8 + Math.round(Math.abs(Math.sin(i * 1.7)) * 14);
+      b.style.height = h + "px";
+      b.style.background = kick ? "#e05656" : (i % 2 ? "#38d6c4" : "#7fd8e8");
+      bars.appendChild(b);
+    }
+    var W = 220, step = W / 8.8, n = 1;
+    for (var x = 6, k = 0; x < W; x += step, k++) {
+      var l = document.createElement("div");
+      l.className = "gline" + (k % 4 === 0 ? " bar" : "");
+      l.style.left = x + "px";
+      box.appendChild(l);
+      if (k % 4 === 0) {
+        var t = document.createElement("div");
+        t.className = "gnum"; t.style.left = x + "px"; t.textContent = n++;
+        box.appendChild(t);
+      }
+    }
+    var m = document.createElement("div");
+    m.className = "gmark"; m.style.left = (6 + step * 6) + "px";
+    m.innerHTML = "<span>126.0</span>";
+    box.appendChild(m);
+  })();
+
+  // ---- demo: pull the grid onto the kicks ----
+  (function () {
+    var view = document.getElementById("gd-container");
+    var wave = document.getElementById("gd-wave");
+    var lines = document.getElementById("gd-lines");
+    var read = document.getElementById("gd-read");
+    var move = document.getElementById("gd-move");
+    if (!view) return;
+    var BEAT = 46, START = 20, COUNT = 20;
+    function build() {
+      wave.innerHTML = ""; lines.innerHTML = "";
+      var w = view.clientWidth;
+      for (var x = 2; x < w; x += 3) {
+        var phase = ((x - START) % BEAT + BEAT) % BEAT;
+        var kick = Math.max(0, 1 - phase / 14);
+        var hat = Math.abs(((x - START + BEAT / 2) % BEAT) - 0) < 4 ? 0.35 : 0;
+        var amp = Math.max(kick, hat, 0.08 + Math.abs(Math.sin(x * 0.37)) * 0.12);
+        var b = document.createElement("i");
+        b.style.left = x + "px";
+        b.style.height = Math.round(amp * 88) + "px";
+        b.style.background = kick > 0.4 ? "#e05656" : hat ? "#7fd8e8" : "#38d6c4";
+        wave.appendChild(b);
+      }
+      for (var k = 0; k < COUNT; k++) {
+        var lx = START + k * BEAT;
+        if (lx > w) break;
+        var l = document.createElement("div");
+        l.className = "gl" + (k % 4 === 0 ? " bar" : "");
+        l.style.left = lx + "px";
+        lines.appendChild(l);
+        if (k % 4 === 0) {
+          var t = document.createElement("div");
+          t.className = "gn"; t.style.left = lx + "px"; t.textContent = k / 4 + 1;
+          lines.appendChild(t);
+        }
+      }
+    }
+    build();
+    function done() {
+      lines.style.transform = "translateX(0)";
+      read.textContent = "on the kick · saved";
+      read.classList.add("ok");
+      move.classList.remove("on");
+    }
+    if (reduceMotion) { done(); return; }
+    function cycle() {
+      lines.style.transition = "none";
+      lines.style.transform = "translateX(14px)";
+      read.textContent = "grid 22 ms late";
+      read.classList.remove("ok");
+      move.classList.remove("on");
+      void lines.offsetWidth;
+      lines.style.transition = "";
+      setTimeout(function () { move.classList.add("on"); }, 900);
+      setTimeout(done, 1500);
+    }
+    var started = false;
+    new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting && !started) { started = true; cycle(); setInterval(cycle, 5200); }
+      });
+    }, { threshold: 0.4 }).observe(view);
+  })();
+
+  // ---- demo: harmonic sort, rows slide into a mixable order ----
+  (function () {
+    var list = document.getElementById("hs-list");
+    var btn = document.getElementById("hs-btn");
+    var note = document.getElementById("hs-note");
+    if (!list) return;
+    var COL = {"7A":"#e87ea3","8A":"#d67ee8","8B":"#bb56d6","9B":"#8a56d6","10B":"#5670d6","10A":"#7e8fe8"};
+    var tracks = [
+      { t: "Levels", k: "8B", b: "126" },
+      { t: "Strobe", k: "10B", b: "128" },
+      { t: "Cola", k: "7A", b: "122" },
+      { t: "Circles", k: "9B", b: "124" },
+      { t: "Too Sweet", k: "10A", b: "128" },
+      { t: "Midnight City", k: "8A", b: "105" }
+    ];
+    var START = [0, 1, 2, 3, 4, 5], SORTED = [2, 5, 0, 3, 1, 4];
+    var rows = tracks.map(function (tr) {
+      var r = document.createElement("div");
+      r.className = "hs-row";
+      r.innerHTML = "<em></em><span>" + tr.t + "</span><span class='k' style='background:" + COL[tr.k] + "'>" + tr.k + "</span><span class='b'>" + tr.b + "</span>";
+      list.appendChild(r);
+      return r;
+    });
+    function apply(order, clashes) {
+      var first = rows.map(function (r) { return r.getBoundingClientRect().top; });
+      order.forEach(function (idx, pos) {
+        list.appendChild(rows[idx]);
+        rows[idx].querySelector("em").textContent = pos + 1;
+        rows[idx].classList.toggle("clash", clashes.indexOf(pos) >= 0);
+      });
+      if (reduceMotion) return;
+      rows.forEach(function (r, i) {
+        var d = first[i] - r.getBoundingClientRect().top;
+        if (!d) return;
+        r.style.transition = "none";
+        r.style.transform = "translateY(" + d + "px)";
+        void r.offsetWidth;
+        r.style.transition = "transform .7s cubic-bezier(.3,.7,.3,1)";
+        r.style.transform = "";
+      });
+    }
+    function unsorted() {
+      apply(START, [2, 3, 4]);
+      note.textContent = "3 clashes"; note.classList.remove("ok"); btn.classList.remove("busy");
+    }
+    function sorted() {
+      apply(SORTED, []);
+      note.textContent = "every step mixes"; note.classList.add("ok");
+    }
+    unsorted();
+    if (reduceMotion) { sorted(); return; }
+    function cycle() {
+      unsorted();
+      setTimeout(function () { btn.classList.add("busy"); }, 1400);
+      setTimeout(function () { sorted(); btn.classList.remove("busy"); }, 2000);
+    }
+    var started = false;
+    new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting && !started) { started = true; setTimeout(cycle, 600); setInterval(cycle, 5600); }
+      });
+    }, { threshold: 0.4 }).observe(list);
+  })();
+
+  // ---- demo: Serato crate -> Rekordbox ----
+  (function () {
+    var box = document.getElementById("rx-container");
+    if (!box) return;
+    var steps = box.querySelectorAll("[data-step]");
+    function all() { steps.forEach(function (s) { s.classList.add("done"); }); }
+    if (reduceMotion) { all(); return; }
+    function cycle() {
+      steps.forEach(function (s) { s.classList.remove("done"); });
+      steps.forEach(function (s, i) { setTimeout(function () { s.classList.add("done"); }, 500 + i * 800); });
+    }
+    var started = false;
+    new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting && !started) { started = true; cycle(); setInterval(cycle, 4800); }
+      });
+    }, { threshold: 0.4 }).observe(box);
   })();
 
   // ---- scroll reveal ----
